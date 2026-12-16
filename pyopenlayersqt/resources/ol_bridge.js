@@ -914,8 +914,11 @@ function fp_make_canvas_layer(entry) {
       }
       
       const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.floor(size[0] * pixelRatio));
-      canvas.height = Math.max(1, Math.floor(size[1] * pixelRatio));
+      // OpenLayers ImageCanvas passes `size` already scaled by `pixelRatio`.
+      // Multiplying by `pixelRatio` again makes the canvas `pixelRatio`x too
+      // large on HiDPI/scaled displays and causes features to drift on zoom.
+      canvas.width = Math.max(1, Math.round(size[0]));
+      canvas.height = Math.max(1, Math.round(size[1]));
       const ctx = canvas.getContext("2d", { willReadFrequently: !!window.OL_WILL_READ_FREQUENTLY });
       if (!ctx) return canvas;
 
@@ -925,8 +928,8 @@ function fp_make_canvas_layer(entry) {
       ctx.globalAlpha = 1.0;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      const scaleX = canvas.width / (extent[2] - extent[0]);
-      const scaleY = canvas.height / (extent[3] - extent[1]);
+      const scaleX = pixelRatio / resolution;
+      const scaleY = pixelRatio / resolution;
 
       const queryStart = performance.now();
       const root = entry.qtRoot || null;
@@ -1544,8 +1547,9 @@ function fgp_make_canvas_layer(entry) {
         return entry.renderCache.canvas;
       }
       const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.floor(size[0] * pixelRatio));
-      canvas.height = Math.max(1, Math.floor(size[1] * pixelRatio));
+      // OpenLayers ImageCanvas passes `size` already scaled by `pixelRatio`.
+      canvas.width = Math.max(1, Math.round(size[0]));
+      canvas.height = Math.max(1, Math.round(size[1]));
       const ctx = canvas.getContext('2d', { willReadFrequently: !!window.OL_WILL_READ_FREQUENTLY });
       if (!ctx) return canvas;
 
@@ -1555,8 +1559,8 @@ function fgp_make_canvas_layer(entry) {
       ctx.globalAlpha = 1.0;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      const scaleX = canvas.width / (extent[2] - extent[0]);
-      const scaleY = canvas.height / (extent[3] - extent[1]);
+      const scaleX = pixelRatio / resolution;
+      const scaleY = pixelRatio / resolution;
       const TAU = Math.PI * 2;
       const st = entry.style || {};
       const selectedSet = entry.selectedIds || new Set();
